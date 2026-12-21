@@ -82,6 +82,13 @@
       save();
     },
 
+    // 학생이 사용법 만화를 봤는지 (처음 들어올 때 한 번 보여 줌)
+    seenGuide: function (studentId) { return !!(state.seenGuide || {})[studentId]; },
+    markGuideSeen: function (studentId) {
+      (state.seenGuide || (state.seenGuide = {}))[studentId] = Date.now();
+      save();
+    },
+
     reset: function () { state = seed(); save(); },
     exportJSON: function () { return JSON.stringify(state, null, 2); },
   };

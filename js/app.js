@@ -2,6 +2,8 @@
 //   #/                  처음 화면 (학생/교사 고르기)
 //   #/student/S01       학생: 내 학습 계획
 //   #/student/S01/browse 학생: 개념 고르기
+//   #/student/S01/guide 학생: 만화로 보는 사용법 (처음 들어오면 먼저 보임)
+//   #/guide             사용법 (학생을 고르기 전)
 //   #/teacher           교사 대시보드
 //   #/teacher/S01       교사: 학생 한 명 자세히 보기
 (function () {
@@ -85,6 +87,7 @@
       '<main class="wrap">' +
       '<section class="hero"><h1>배울 개념을 내가 고르고, 내 속도로 익혀요</h1>' +
       "<p>초등 5학년 10개 교과의 핵심 개념 " + C.concepts.length + "개가 들어 있어요. 학생은 개념을 골라 학습 계획을 세우고 상태를 표시하고, 선생님은 반 전체가 어디쯤 있는지 한눈에 봅니다.</p>" +
+      '<p><a class="btn ghost" href="#/guide">처음이라면? 만화로 사용법 보기</a></p>' +
       '<p class="notice">지금 보이는 학생은 모두 <b>가상 학생</b>입니다. 기록은 이 브라우저에만 저장돼요.</p></section>' +
       '<section class="role"><div><h2>학생으로 들어가기</h2><div class="picks">' + list + "</div></div>" +
       '<div class="teacher-card"><h2>교사</h2><p>학생별 진행 상태, 도움이 필요한 학생, 오래 머무르는 개념을 봅니다.</p>' +
@@ -95,7 +98,8 @@
   // ---------- 학생: 내 학습 계획 ----------
   function studentTabs(s, active) {
     return '<div class="tabs"><a class="' + (active === "plan" ? "on" : "") + '" href="#/student/' + s.id + '">내 학습 계획</a>' +
-      '<a class="' + (active === "browse" ? "on" : "") + '" href="#/student/' + s.id + '/browse">개념 고르기</a></div>';
+      '<a class="' + (active === "browse" ? "on" : "") + '" href="#/student/' + s.id + '/browse">개념 고르기</a>' +
+      '<a class="' + (active === "guide" ? "on" : "") + '" href="#/student/' + s.id + '/guide">사용법 만화</a></div>';
   }
 
   function conceptMini(s, c, e, opts) {
@@ -106,7 +110,7 @@
     return '<article class="mini">' +
       '<div class="mini-top">' + subjectTag(c.subject) + '<small>' + esc(c.area) + "</small></div>" +
       '<button class="link title" data-act="open" data-id="' + c.id + '">' + esc(c.title) + "</button>" +
-      (miss.length && e.status !== "done" ? '<p class="warn">먼저 익히면 좋아요: ' + miss.map(function (id) { return esc(conceptById[id].title); }).join(", ") + "</p>" : "") +
+      (miss.length && e.status !== "done" ? '<p class="warn">먼저 알면 좋은 개념: ' + miss.map(function (id) { return esc(conceptById[id].title); }).join(", ") + "</p>" : "") +
       (stale ? '<p class="warn">학습 중으로 ' + daysAgo(e.updatedAt).replace(" 전", "") + "째예요</p>" : "") +
       (e.note ? '<p class="note">메모: ' + esc(e.note) + "</p>" : "") +
       '<div class="mini-actions">' +
@@ -169,13 +173,13 @@
     });
     var html = groups.map(function (g) {
       return '<section class="area"><header>' + subjectTag(g.sample.subject) + "<h3>" + esc(g.sample.area) + '</h3></header>' +
-        '<p class="idea">핵심 아이디어 · ' + esc(g.sample.bigIdea) + "</p>" +
+        '<p class="idea"><b>큰 생각</b> · ' + esc(g.sample.bigIdea) + "</p>" +
         '<div class="cards">' + g.items.map(function (c) {
           var e = S.entry(s.id, c.id);
           var miss = missingPrereqs(s.id, c);
           return '<article class="card ' + (e ? "in" : "") + '">' +
             '<button class="link title" data-act="open" data-id="' + c.id + '">' + esc(c.title) + "</button>" +
-            (c.prerequisites.length ? '<p class="pre ' + (miss.length ? "miss" : "ok") + '">선수 개념: ' +
+            (c.prerequisites.length ? '<p class="pre ' + (miss.length ? "miss" : "ok") + '">먼저 알면 좋은 개념: ' +
               c.prerequisites.map(function (id) { return esc(conceptById[id].title); }).join(", ") + "</p>" : "") +
             '<div class="card-foot">' + (e ? badge(e.status) + ' <button class="btn small ghost" data-act="set" data-id="' + c.id + '" data-st="">빼기</button>'
               : '<button class="btn small" data-act="set" data-id="' + c.id + '" data-st="planned">계획에 넣기</button>') + "</div>" +
@@ -187,8 +191,23 @@
       '<main class="wrap">' + studentTabs(s, "browse") +
       '<div class="filters"><div class="chips">' + chips + "</div>" +
       '<input id="q" type="search" placeholder="개념 찾기 (예: 분수, 조선, 날씨)" value="' + esc(ui.query) + '"></div>' +
-      '<p class="hint">' + list.length + "개 개념 · 개념 이름을 누르면 자세한 내용(핵심 아이디어, 선수 개념, 평가 방법)을 볼 수 있어요.</p>" +
+      '<p class="hint">' + list.length + "개 개념 · 파란 개념 이름을 누르면 카드 뒷면(큰 생각, 먼저 알면 좋은 개념, 확인 방법)을 볼 수 있어요.</p>" +
       (html || '<p class="empty">찾는 개념이 없어요.</p>') + "</main>";
+  }
+
+  // ---------- 만화로 보는 사용법 ----------
+  function viewGuide(s, firstTime) {
+    var crumbs = s ? '<a href="#/">처음</a> › <a href="#/student/' + s.id + '">' + studentLabel(s) + "</a> › 사용법"
+      : '<a href="#/">처음</a> › 사용법';
+    var go = s ? '<button class="btn primary big" data-act="guide-done">알겠어요, 시작할래요!</button>'
+      : '<a class="btn primary big" href="#/">알겠어요, 내 이름 고르러 가기</a>';
+    return header(crumbs) +
+      '<main class="wrap guide">' + (s && !firstTime ? studentTabs(s, "guide") : "") +
+      "<h1>" + (s ? esc(s.nickname) + ", 반가워요! " : "") + "배움 지도는 이렇게 써요</h1>" +
+      '<p class="lead">배울 것을 <b>내가 고르고</b>, <b>내 속도로</b> 익히고, 막히면 <b>손을 드는</b> 곳이에요.</p>' +
+      Guide.comicHtml(s && s.nickname) +
+      '<section class="panel"><h2>처음 보는 말, 이런 뜻이에요</h2>' + Guide.glossaryHtml(!s) + "</section>" +
+      '<div class="go">' + go + "</div></main>";
   }
 
   // ---------- 교사 대시보드 ----------
@@ -271,7 +290,7 @@
     }).join("") + "</ol>" : '<p class="empty">막히거나 오래 머무는 개념이 없어요.</p>';
 
     return header('<a href="#/">처음</a> › 교사 대시보드') +
-      '<main class="wrap wide"><h1>교사 대시보드</h1>' + kpis +
+      '<main class="wrap wide"><div class="me"><h1>교사 대시보드</h1><a class="btn ghost" href="#/guide">학생용 사용법 만화 보기</a></div>' + kpis +
       '<section class="panel"><div class="panel-head"><h2>학생별 진행 상태</h2><div class="chips">' + sortBtns + "</div></div>" + legend() +
       '<div class="scroll"><table class="grid"><thead><tr><th>학생</th><th>진행</th><th>예정</th><th>학습 중</th><th>도움 필요</th><th>완료</th><th>최근 활동</th><th>지금 하는 개념</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" +
       '<div class="two"><section class="panel"><h2>함께 살펴볼 개념 <small>(도움 필요 또는 오래 머무름)</small></h2>' + hardHtml + "</section>" +
@@ -320,6 +339,7 @@
     var c = conceptById[ui.modal];
     var r = route();
     var sid = r.studentId;
+    var kidMode = r.role === "student";
     var e = sid ? S.entry(sid, c.id) : null;
     var nextOf = C.concepts.filter(function (x) { return x.prerequisites.indexOf(c.id) >= 0; });
     var projects = C.projectExamples.filter(function (p) { return p.conceptIds.indexOf(c.id) >= 0; });
@@ -333,26 +353,27 @@
         S.STATUSES.map(function (st) {
           return '<button class="btn small ' + (e && e.status === st.key ? "" : "ghost") + '" data-act="set" data-id="' + c.id + '" data-st="' + st.key + '">' + esc(st.label) + "</button>";
         }).join("") + (e ? ' <button class="btn small ghost" data-act="set" data-id="' + c.id + '" data-st="">계획에서 빼기</button>' : "") +
-        (e ? '<label class="note-box">메모 <input id="note" value="' + esc(e.note || "") + '" placeholder="어떤 방법·교구로 익히는지, 궁금한 점 등"></label>' : "") +
+        (e ? '<label class="note-box">메모 <input id="note" value="' + esc(e.note || "") + '" placeholder="어떻게 공부할지(책, 영상, 교구 등), 궁금한 점"></label>' : "") +
         "</div>";
     }
     return '<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true">' +
       '<button class="x" data-act="close" aria-label="닫기">×</button>' +
       '<div class="mini-top">' + subjectTag(c.subject) + "<small>" + esc(c.area) + " · " + esc(c.id) + "</small></div>" +
       "<h2>" + esc(c.title) + "</h2>" +
-      '<dl><dt>핵심 아이디어</dt><dd>' + esc(c.bigIdea) + "</dd>" +
-      "<dt>선수 개념</dt><dd>" + (c.prerequisites.length ? c.prerequisites.map(conceptLink).join("<br>") : "없음") + "</dd>" +
-      (nextOf.length ? "<dt>이어지는 개념</dt><dd>" + nextOf.map(function (x) { return conceptLink(x.id); }).join("<br>") + "</dd>" : "") +
-      "<dt>성취기준</dt><dd>" + (c.standards.length ? c.standards.map(esc).join(", ") : '<span class="muted">고시 원문과 대조 후 입력 예정</span>') + "</dd>" +
-      "<dt>평가 방법(제안)</dt><dd>" + c.assessment.map(function (a) { return '<span class="pill">' + esc(a) + "</span>"; }).join(" ") + "</dd>" +
-      (projects.length ? "<dt>융합 프로젝트 예시</dt><dd>" + projects.map(function (p) { return "<b>" + esc(p.title) + "</b> → " + esc(p.output); }).join("<br>") + "</dd>" : "") +
+      '<dl><dt>' + (kidMode ? "큰 생각" : "핵심 아이디어") + "</dt><dd>" + esc(c.bigIdea) + "</dd>" +
+      "<dt>" + (kidMode ? "먼저 알면 좋은 개념" : "선수 개념") + "</dt><dd>" + (c.prerequisites.length ? c.prerequisites.map(conceptLink).join("<br>") : "없음") + "</dd>" +
+      (nextOf.length ? "<dt>" + (kidMode ? "다음에 도전할 개념" : "이어지는 개념") + "</dt><dd>" + nextOf.map(function (x) { return conceptLink(x.id); }).join("<br>") + "</dd>" : "") +
+      (kidMode ? "" : "<dt>성취기준</dt><dd>" + (c.standards.length ? c.standards.map(esc).join(", ") : '<span class="muted">고시 원문과 대조 후 입력 예정</span>') + "</dd>") +
+      "<dt>" + (kidMode ? "이해했는지 확인하는 방법" : "평가 방법(제안)") + "</dt><dd>" + c.assessment.map(function (a) { return '<span class="pill">' + esc(a) + "</span>"; }).join(" ") + "</dd>" +
+      (projects.length ? "<dt>" + (kidMode ? "여러 과목을 묶은 프로젝트 예" : "융합 프로젝트 예시") + "</dt><dd>" + projects.map(function (p) { return "<b>" + esc(p.title) + "</b> → " + esc(p.output); }).join("<br>") + "</dd>" : "") +
       "</dl>" + actions + "</div></div>";
   }
 
   // ---------- 주소 해석과 그리기 ----------
   function route() {
     var parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
-    if (parts[0] === "student" && S.student(parts[1])) return { role: "student", studentId: parts[1], tab: parts[2] === "browse" ? "browse" : "plan" };
+    if (parts[0] === "student" && S.student(parts[1])) return { role: "student", studentId: parts[1], tab: parts[2] === "browse" || parts[2] === "guide" ? parts[2] : "plan" };
+    if (parts[0] === "guide") return { role: "guide" };
     if (parts[0] === "teacher") return { role: "teacher", studentId: S.student(parts[1]) ? parts[1] : null };
     return { role: "home" };
   }
@@ -360,7 +381,11 @@
   function render() {
     var r = route();
     var html;
-    if (r.role === "student") html = r.tab === "browse" ? viewBrowse(S.student(r.studentId)) : viewStudent(S.student(r.studentId));
+    if (r.role === "student") {
+      var st = S.student(r.studentId);
+      if (r.tab === "guide" || !S.seenGuide(st.id)) html = viewGuide(st, !S.seenGuide(st.id));
+      else html = r.tab === "browse" ? viewBrowse(st) : viewStudent(st);
+    } else if (r.role === "guide") html = viewGuide(null);
     else if (r.role === "teacher") html = r.studentId ? viewTeacherStudent(S.student(r.studentId)) : viewTeacher();
     else html = viewHome();
     var focusQ = document.activeElement && document.activeElement.id === "q";
@@ -383,6 +408,9 @@
       ui.modal = t.getAttribute("data-id");
     } else if (act === "set" && r.studentId) {
       S.setStatus(r.studentId, t.getAttribute("data-id"), t.getAttribute("data-st") || null);
+    } else if (act === "guide-done" && r.studentId) {
+      S.markGuideSeen(r.studentId);
+      if (r.tab !== "plan") { location.hash = "#/student/" + r.studentId; return; }
     } else if (act === "subject") {
       ui.subject = t.getAttribute("data-code");
     } else if (act === "tsort") {
