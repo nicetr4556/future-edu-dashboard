@@ -23,22 +23,33 @@
   .name { display: inline-block; border-bottom: 0.5mm solid var(--ink); min-width: 55mm; }
 
   .body { display: grid; grid-template-columns: minmax(0, 1fr) 190mm; gap: 9mm; min-height: 0; }
-  .map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5mm; align-items: start; min-height: 0; }
-  .col { display: flex; flex-direction: column; gap: 5mm; }
-
-  .subject { border: 1mm solid var(--c); border-radius: 6mm; background: #fff; overflow: hidden; }
-  .subject > h2 { margin: 0; background: var(--c); color: #fff; font-size: 10.5mm; padding: 2.2mm 5mm; display: flex; justify-content: space-between; align-items: baseline; }
-  .subject > h2 small { font-size: 5mm; font-weight: 600; opacity: .9; }
-  .area { padding: 2.6mm 4mm 3.2mm; border-top: 0.4mm dashed color-mix(in srgb, var(--c) 45%, white); }
-  .area:first-of-type { border-top: 0; }
-  .area h3 { margin: 0 0 0.8mm; font-size: 6.4mm; color: var(--c); }
-  .idea { margin: 0 0 1.6mm; font-size: 3.9mm; line-height: 1.35; color: var(--muted); }
-  .idea b { color: var(--ink); font-weight: 700; }
-  .chips { display: flex; flex-wrap: wrap; gap: 1.6mm 1.2mm; align-items: center; }
-  .chip { display: inline-flex; align-items: center; gap: 1.4mm; font-size: 4.7mm; font-weight: 600; line-height: 1.2;
-    background: color-mix(in srgb, var(--c) 10%, white); border: 0.45mm solid color-mix(in srgb, var(--c) 55%, white); border-radius: 2.4mm; padding: 1.1mm 2.2mm 1.1mm 1.4mm; }
-  .chip i { flex: none; width: 4.4mm; height: 4.4mm; border: 0.55mm solid var(--c); border-radius: 50%; background: #fff; }
-  .to { font-size: 5mm; color: var(--c); font-weight: 800; margin: 0 -0.4mm; }
+  /* 마인드맵: 가운데 '나' → 교과 → 영역 → 개념 */
+  .map { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 7mm; min-height: 0; }
+  .stack { display: flex; flex-direction: column; justify-content: space-between; gap: 5mm; min-height: 0; }
+  .midgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto; gap: 5mm 7mm; min-height: 0; }
+  .map > svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+  .cluster { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2.6mm; }
+  .cluster.up { flex-direction: column-reverse; align-self: end; }
+  .cluster.mid { align-self: center; flex-direction: row; align-items: center; gap: 6mm; }
+  .cluster.mid.left { flex-direction: row-reverse; }
+  .cluster.mid .areas { flex: 1; padding: 0; }
+  .subj-node { align-self: center; background: var(--c); color: #fff; font-size: 11mm; font-weight: 800; padding: 2mm 9mm; border-radius: 99mm; box-shadow: 0 1.2mm 0 color-mix(in srgb, var(--c) 60%, black); white-space: nowrap; }
+  .subj-node small { font-size: 5mm; font-weight: 600; opacity: .9; margin-left: 2mm; }
+  .areas { display: flex; flex-direction: column; gap: 2.4mm; }
+  .cluster:not(.mid) .areas { padding-left: 9mm; }
+  .area { background: color-mix(in srgb, var(--c) 7%, white); border: 0.5mm solid color-mix(in srgb, var(--c) 40%, white); border-radius: 5mm; padding: 2mm 2.6mm 2.4mm; }
+  .area-node { display: inline-block; font-size: 6mm; font-weight: 800; color: var(--c); background: #fff; border: 0.7mm solid var(--c); border-radius: 99mm; padding: 0.4mm 4mm; margin-bottom: 1.6mm; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.4mm 1.1mm; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 1.3mm; font-size: 4.5mm; font-weight: 600; line-height: 1.2; background: #fff;
+    border: 0.45mm solid color-mix(in srgb, var(--c) 55%, white); border-radius: 2.4mm; padding: 0.9mm 2mm 0.9mm 1.3mm; }
+  .chip i { flex: none; width: 4.2mm; height: 4.2mm; border: 0.55mm solid var(--c); border-radius: 50%; background: #fff; }
+  .to { font-size: 4.6mm; color: var(--c); font-weight: 800; margin: 0 -0.3mm; }
+  .center { grid-column: 1 / span 2; grid-row: 2; align-self: center; justify-self: center; position: relative; z-index: 1;
+    width: 100mm; height: 100mm; border-radius: 50%; background: #fff; border: 2mm solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2mm;
+    box-shadow: 0 0 0 4mm var(--paper), 0 0 0 5mm #d8d4ca; }
+  .center b { font-size: 19mm; line-height: 1; }
+  .center span { font-size: 6.4mm; font-weight: 700; color: var(--muted); line-height: 1.3; }
+  .center .name { font-size: 4.6mm; min-width: 60mm; margin-top: 3mm; text-align: left; padding-bottom: 5mm; border-bottom: 0.5mm solid var(--ink); }
 
   aside { display: flex; flex-direction: column; gap: 5mm; min-height: 0; }
   .box { background: #fff; border: 0.7mm solid var(--ink); border-radius: 5mm; padding: 4.5mm 5.5mm; }
@@ -70,7 +81,7 @@
 <div class="sheet">
   <header>
     <h1>5학년 <em>배움 지도</em> · 내가 고르고, 내 속도로</h1>
-    <p>10개 교과 · 개념 <span id="count"></span>개 · 2022 개정 교육과정 5~6학년군<br>이름 <span class="name">&nbsp;</span></p>
+    <p>10개 교과 · 개념 <span id="count"></span>개<br>2022 개정 교육과정 5~6학년군</p>
   </header>
 
   <div class="body">
@@ -79,8 +90,8 @@
       <section class="box">
         <h2>배움 지도는 이렇게 써요</h2>
         <ol class="how">
-          <li>왼쪽 카드 하나하나가 <b>5학년 때 배울 개념</b>이에요.</li>
-          <li>교과마다 <b>큰 생각</b>을 읽고, 배우고 싶은 개념을 <b>내가 골라요</b>.</li>
+          <li>가지 끝 작은 카드 하나하나가 <b>5학년 때 배울 개념</b>이에요.</li>
+          <li>가운데 <b>나</b>에서 교과, 영역, 개념으로 가지가 뻗어요. 배우고 싶은 개념을 <b>내가 골라요</b>.</li>
           <li><b>→</b> 표시는 순서예요. 앞의 개념을 알면 뒤의 개념이 쉬워져요.</li>
           <li>배울수록 <b>동그라미를 색칠</b>해요. 친구와 순서가 달라도 괜찮아요.</li>
           <li>막히면 웹앱에서 <b>도움 요청</b>을 눌러요. 선생님이 바로 알아요.</li>
@@ -117,51 +128,79 @@
   const color = Object.fromEntries(C.subjects.map(s => [s.code, s.color]));
   const name = Object.fromEntries(C.subjects.map(s => [s.code, s.name]));
 
-  function subjectHtml(code) {
+  // 자리 배치: 4칸 × 3줄, 가운데 줄 두 칸은 '나'
+  // 왼쪽 기둥 / 가운데(위 두 교과, 나, 아래 두 교과) / 오른쪽 기둥
+  const LEFT = [["KOR", "up"], ["ENG", "mid left"], ["MOR", ""]];
+  const MID_TOP = [["MAT", "up"], ["SOC", "up"]];
+  const MID_BOTTOM = [["PRA", ""], ["ART", ""]];
+  const RIGHT = [["SCI", "up"], ["MUS", "mid right"], ["PE", ""]];
+
+  function clusterHtml([code, dir]) {
     const list = C.concepts.filter(c => c.subject === code);
     const areas = [];
     list.forEach(c => {
       let a = areas[areas.length - 1];
-      if (!a || a.name !== c.area) areas.push(a = { name: c.area, idea: c.bigIdea, items: [] });
+      if (!a || a.name !== c.area) areas.push(a = { name: c.area, items: [] });
       a.items.push(c);
     });
-    return `<section class="subject" style="--c:${color[code]}"><h2>${esc(name[code])}<small>${list.length}개</small></h2>` +
-      areas.map(a => `<div class="area"><h3>${esc(a.name)}</h3><p class="idea"><b>큰 생각</b> ${esc(a.idea)}</p><div class="chips">` +
+    return `<div class="cluster ${dir}" data-code="${code}" style="--c:${color[code]}">` +
+      `<div class="subj-node">${esc(name[code])}<small>${list.length}</small></div><div class="areas">` +
+      areas.map(a => `<div class="area"><span class="area-node">${esc(a.name)}</span><div class="chips">` +
         a.items.map((c, i) => {
           const chain = i > 0 && c.prerequisites.includes(a.items[i - 1].id);
           return (chain ? '<span class="to">→</span>' : "") + `<span class="chip"><i></i>${esc(c.title)}</span>`;
-        }).join("") + "</div></div>").join("") + "</section>";
+        }).join("") + "</div></div>").join("") + "</div></div>";
   }
 
   document.getElementById("count").textContent = C.concepts.length;
-  // 교과 상자를 여러 기둥에 나눠 담는다. 실제 높이를 재서 가장 긴 기둥이 가장 짧아지게 고른다.
   const map = document.getElementById("map");
-  const codes = C.subjects.map(s => s.code);
-  const GAP = parseFloat(getComputedStyle(map).rowGap) || 0;
-  function arrange(n) {
-    map.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
-    map.innerHTML = `<div class="col">${codes.map(subjectHtml).join("")}</div>` + '<div class="col"></div>'.repeat(n - 1);
-    const h = [...map.querySelectorAll(".subject")].map(el => el.getBoundingClientRect().height + GAP);
-    let best = Infinity, bestPick = null;
-    const load = new Array(n).fill(0), pick = [];
-    (function go(i) {
-      if (i === h.length) { const m = Math.max(...load); if (m < best) { best = m; bestPick = pick.slice(); } return; }
-      const seen = new Set();
-      for (let c = 0; c < n; c++) {
-        if (seen.has(load[c])) continue; // 같은 높이의 빈 기둥은 한 번만 시도
-        seen.add(load[c]);
-        if (load[c] + h[i] >= best) continue;
-        load[c] += h[i]; pick[i] = c; go(i + 1); load[c] -= h[i];
+  map.innerHTML = `<div class="stack">${LEFT.map(clusterHtml).join("")}</div>` +
+    `<div class="midgrid">${MID_TOP.map(clusterHtml).join("")}` +
+    '<div class="center"><b>나</b><span>내가 고르고<br>내 속도로 익히는<br>5학년 배움</span><span class="name">이름</span></div>' +
+    `${MID_BOTTOM.map(clusterHtml).join("")}</div>` +
+    `<div class="stack">${RIGHT.map(clusterHtml).join("")}</div>`;
+
+  // 가지 그리기: 가운데 → 교과, 교과 → 영역
+  function drawLinks() {
+    const box = map.getBoundingClientRect();
+    const rel = el => { const r = el.getBoundingClientRect(); return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height, cx: r.left - box.left + r.width / 2, cy: r.top - box.top + r.height / 2 }; };
+    const ctr = rel(map.querySelector(".center"));
+    const R = ctr.w / 2;
+    let paths = "";
+    map.querySelectorAll(".cluster").forEach(cl => {
+      const col = color[cl.dataset.code];
+      const node = rel(cl.querySelector(".subj-node"));
+      const ang = Math.atan2(node.cy - ctr.cy, node.cx - ctr.cx);
+      const sx = ctr.cx + Math.cos(ang) * R, sy = ctr.cy + Math.sin(ang) * R;
+      const ex = node.cx, ey = cl.classList.contains("up") ? node.y + node.h : cl.classList.contains("mid") ? node.cy : node.y;
+      const mx = (sx + ex) / 2;
+      // 굵은 가지 (끝으로 갈수록 가늘게 보이도록 두 겹)
+      const d = `M${sx},${sy} C${mx},${sy} ${ex},${(sy + ey) / 2} ${ex},${ey}`;
+      paths += `<path d="${d}" stroke="${col}" stroke-width="22" stroke-linecap="round" fill="none" opacity=".25"/>`;
+      paths += `<path d="${d}" stroke="${col}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+      // 교과 → 영역 가는 가지: 교과 옆으로 세로 줄기를 내리고, 줄기에서 영역마다 가지를 뻗는다
+      const areaBoxes = [...cl.querySelectorAll(".area")].map(el => ({ box: rel(el), node: rel(el.querySelector(".area-node")) }));
+      const thin = `stroke="${col}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+      if (cl.classList.contains("mid")) {
+        const left = cl.classList.contains("left"); // 영어: 영역들 | 교과   음악: 교과 | 영역들
+        const spineX = left ? node.x - 12 : node.x + node.w + 12;
+        const ys = areaBoxes.map(a => a.node.cy);
+        paths += `<path d="M${left ? node.x : node.x + node.w},${node.cy} H${spineX}" ${thin}/>`;
+        paths += `<path d="M${spineX},${Math.min(...ys, node.cy)} V${Math.max(...ys, node.cy)}" ${thin}/>`;
+        areaBoxes.forEach(a => { paths += `<path d="M${spineX},${a.node.cy} H${left ? a.box.x + a.box.w : a.box.x}" ${thin}/>`; });
+      } else {
+        const up = cl.classList.contains("up");
+        const spineX = areaBoxes[0].box.x - 17;
+        const fy = node.cy;
+        const ys = areaBoxes.map(a => a.node.cy);
+        const far = up ? Math.min(...ys) : Math.max(...ys);
+        paths += `<path d="M${node.x + 8},${fy} H${spineX + 14} Q${spineX},${fy} ${spineX},${fy + (up ? -14 : 14)} V${far}" ${thin}/>`;
+        areaBoxes.forEach(a => { paths += `<path d="M${spineX},${a.node.cy} H${a.box.x}" ${thin}/><circle cx="${spineX}" cy="${a.node.cy}" r="5" fill="${col}"/>`; });
       }
-    })(0);
-    const cols = Array.from({ length: n }, () => []);
-    bestPick.forEach((c, i) => cols[c].push(codes[i]));
-    cols.sort((a, b) => codes.indexOf(a[0]) - codes.indexOf(b[0]));
-    map.innerHTML = cols.map(col => `<div class="col">${col.map(subjectHtml).join("")}</div>`).join("");
-    return best - GAP;
+    });
+    map.insertAdjacentHTML("afterbegin", `<svg class="links" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`);
   }
-  const room = map.parentElement.getBoundingClientRect().height;
-  if (arrange(4) > room) arrange(5);
+  drawLinks();
 
   // 4컷 만화: 웹앱과 같은 그림을 쓰고, 글은 짧게
   const tmp = document.createElement("div");
@@ -181,7 +220,7 @@
   const WORDS = [
     ["개념", "배울 것 하나. 지도 위 카드 한 장이에요."],
     ["교과 · 영역", "카드가 사는 동네. 교과 안의 작은 묶음이 영역이에요."],
-    ["큰 생각", "그 영역을 왜 배우는지 알려 주는 큰 이야기예요."],
+    ["큰 생각", "그 영역을 왜 배우는지 알려 주는 큰 이야기. 웹앱 카드 뒷면에 있어요."],
     ["→ 순서", "앞 개념을 먼저 알면 좋아요. (먼저 알면 좋은 개념)"],
     ["확인 방법", "잘 이해했는지 보여 주는 방법. 퀴즈, 발표, 실험 보고서 등"],
   ];
