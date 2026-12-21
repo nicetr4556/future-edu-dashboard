@@ -170,5 +170,6 @@
       '<p class="hint">도움 필요에서 다시 해 보고 싶으면 "다시 해볼래요"를 눌러 학습 중으로 돌아가요.</p>';
   }
 
-  window.Guide = { comicHtml: comicHtml, glossaryHtml: glossaryHtml };
+  // 개념 만화(comic.html)에서도 같은 캐릭터를 쓰도록 내보낸다
+  window.Guide = { comicHtml: comicHtml, glossaryHtml: glossaryHtml, kid: kid, teacher: teacher };
 })();

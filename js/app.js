@@ -360,6 +360,7 @@
       '<button class="x" data-act="close" aria-label="닫기">×</button>' +
       '<div class="mini-top">' + subjectTag(c.subject) + "<small>" + esc(c.area) + " · " + esc(c.id) + "</small></div>" +
       "<h2>" + esc(c.title) + "</h2>" +
+      '<p><a class="btn small" href="comic.html?c=' + c.id + '" target="_blank" rel="noopener">' + (kidMode ? "4컷 만화로 보기" : "개념 만화 보기") + "</a></p>" +
       '<dl><dt>' + (kidMode ? "큰 생각" : "핵심 아이디어") + "</dt><dd>" + esc(c.bigIdea) + "</dd>" +
       "<dt>" + (kidMode ? "먼저 알면 좋은 개념" : "선수 개념") + "</dt><dd>" + (c.prerequisites.length ? c.prerequisites.map(conceptLink).join("<br>") : "없음") + "</dd>" +
       (nextOf.length ? "<dt>" + (kidMode ? "다음에 도전할 개념" : "이어지는 개념") + "</dt><dd>" + nextOf.map(function (x) { return conceptLink(x.id); }).join("<br>") + "</dd>" : "") +

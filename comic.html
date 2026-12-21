@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>개념 만화</title>
+  <style>
+    :root { --c: #3d7be0; --ink: #22262c; --muted: #5d636c; --paper: #fffdf8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+    .top { background: var(--c); color: #fff; padding: 14px 18px 16px; }
+    .top .subj { display: inline-block; background: #fff; color: var(--c); font-weight: 800; border-radius: 99px; padding: 1px 10px; font-size: 14px; margin-right: 6px; }
+    .top small { opacity: .9; font-size: 14px; }
+    .top h1 { margin: 6px 0 0; font-size: 25px; line-height: 1.25; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .cuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+    .cut { position: relative; margin: 0; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 12px 12px 6px; display: flex; flex-direction: column; gap: 8px; min-height: 330px;
+      background-image: linear-gradient(180deg, color-mix(in srgb, var(--c) 7%, white), #fff 55%); }
+    .no { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+    .cap { margin: 0 0 0 36px; font-size: 14px; color: var(--muted); font-weight: 700; min-height: 28px; display: flex; align-items: center; }
+    .board { align-self: center; background: #2f4a3c; color: #fff; border: 5px solid #a07a4f; border-radius: 8px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-weight: 700; font-size: 18px; line-height: 1.35; text-align: center; max-width: 100%; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+    .stage { margin-top: auto; display: grid; gap: 8px; align-items: end; }
+    .stage.n2 { grid-template-columns: 1fr 1fr; }
+    .stage.n3 { grid-template-columns: 1fr 1fr 1fr; }
+    .actor { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+    .say { position: relative; background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; padding: 7px 10px; font-weight: 700; font-size: 15.5px; line-height: 1.4; text-align: center; width: 100%; }
+    .say::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 14px; height: 14px; background: #fff; border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+    .say, .board, .cap { word-break: keep-all; overflow-wrap: anywhere; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-size: .85em; }
+    .frac span:first-child { border-bottom: 2px solid currentColor; padding: 0 2px; }
+    .say.empty { visibility: hidden; }
+    .actor.bot .say { background: #eef6ff; }
+    .actor.bot .say::after { background: #eef6ff; }
+    .fig { width: 74px; margin-top: 6px; }
+    .fig svg { display: block; width: 100%; height: auto; }
+    .actor small { color: var(--muted); font-size: 12px; margin-top: -4px; }
+    .soon { background: #fff; border: 2px dashed var(--c); border-radius: 14px; padding: 18px; text-align: center; }
+    .more { background: #fff; border: 1px solid #e4e2dc; border-radius: 14px; padding: 4px 18px 14px; margin-top: 16px; }
+    .more h2 { font-size: 16px; margin: 14px 0 4px; color: var(--c); }
+    .more p { margin: 0; }
+    .more a { color: var(--c); font-weight: 700; }
+    .app { margin-top: 16px !important; }
+    .btn { display: inline-block; background: var(--c); color: #fff !important; padding: 10px 16px; border-radius: 10px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="comic"><p style="padding:16px">불러오는 중…</p></div>
+  <script src="data/concepts.js"></script>
+  <script src="data/comics/KOR.js"></script>
+  <script src="data/comics/MAT.js"></script>
+  <script src="data/comics/SOC.js"></script>
+  <script src="data/comics/SCI.js"></script>
+  <script src="data/comics/MOR.js"></script>
+  <script src="data/comics/PRA.js"></script>
+  <script src="data/comics/ENG.js"></script>
+  <script src="data/comics/MUS.js"></script>
+  <script src="data/comics/ART.js"></script>
+  <script src="data/comics/PE.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/comic.js"></script>
+</body>
+</html>

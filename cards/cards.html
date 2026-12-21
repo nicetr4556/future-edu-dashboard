@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>개념 카드 162장 (A4 양면, 한 장에 9장)</title>
+<!--
+  인쇄: A4 세로, 여백 없음, 배경 그래픽 켜기, 양면 인쇄 '긴 쪽 넘김'.
+  홀수 쪽 = 앞면, 짝수 쪽 = 뒷면. 뒷면은 앞면과 겹치도록 좌우가 거꾸로 배치되어 있습니다.
+  카드 크기 63×88mm (보드게임 카드 크기). 바깥 실선을 따라 자르세요.
+-->
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  :root { --ink: #22262c; --muted: #5d636c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 16.5mm 10.5mm; display: grid; grid-template-columns: repeat(3, 63mm); grid-template-rows: repeat(3, 88mm);
+    break-after: page; position: relative; }
+  .page:last-child { break-after: auto; }
+  .card { width: 63mm; height: 88mm; outline: 0.2mm solid #9aa0a8; outline-offset: -0.1mm; position: relative; overflow: hidden; }
+  .inner { position: absolute; inset: 2.5mm; border: 0.8mm solid var(--c); border-radius: 3.5mm; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
+  .empty .inner { display: none; }
+
+  /* 앞면 */
+  .band { background: var(--c); color: #fff; padding: 1.6mm 2.6mm 1.8mm; display: flex; justify-content: space-between; align-items: baseline; gap: 1mm; }
+  .band b { font-size: 4.2mm; }
+  .band span { font-size: 2.7mm; opacity: .95; text-align: right; word-break: keep-all; }
+  .title { padding: 2.6mm 3mm 0; font-size: 5.2mm; font-weight: 800; line-height: 1.22; word-break: keep-all; min-height: 15mm; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .front .qrbox { margin: 1mm auto 0; text-align: center; }
+  .front .qr { width: 33mm; height: 33mm; display: block; margin: 0 auto; }
+  .front .qrbox small { display: block; font-size: 2.6mm; color: var(--muted); margin-top: 0.6mm; }
+  .status { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 1.5mm 1.6mm; text-align: center; font-size: 2.4mm; color: var(--muted); }
+  .status i { display: block; width: 5mm; height: 5mm; margin: 0 auto 0.5mm; border: 0.5mm solid var(--c); border-radius: 50%; }
+  .cid { position: absolute; right: 2.2mm; top: 10.5mm; font-size: 2.2mm; color: var(--muted); }
+
+  /* 뒷면 */
+  .back .band { justify-content: center; }
+  .back .band b { font-size: 3.8mm; text-align: center; word-break: keep-all; }
+  .sec { padding: 1.6mm 2.6mm 0; }
+  .sec h4 { margin: 0 0 0.5mm; font-size: 2.8mm; color: var(--c); }
+  .sec p { margin: 0; font-size: 2.65mm; line-height: 1.38; word-break: keep-all; }
+  .key { margin: 1.8mm 2.4mm 0; background: #2f4a3c; color: #fff; border: 0.8mm solid #a07a4f; border-radius: 1.6mm; padding: 1.4mm 1.8mm; font-size: 2.9mm; font-weight: 700; line-height: 1.35; text-align: center; word-break: keep-all; }
+  .key span { display: block; }
+  .bot { margin: 1.4mm 2.6mm 0; font-size: 2.65mm; line-height: 1.38; background: #eef6ff; border-radius: 1.6mm; padding: 1.2mm 1.6mm; word-break: keep-all; }
+  .bot b { color: #2f5fa8; }
+  .fit { display: flex; flex-direction: column; height: 100%; }
+  .back .foot { margin-top: auto; padding: 1mm 2.6mm 1.6mm; font-size: 2.3mm; color: var(--muted); display: flex; justify-content: space-between; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; font-size: .85em; margin: 0 .3mm; }
+  .frac span:first-child { border-bottom: 0.25mm solid currentColor; }
+
+  @media screen { body { background: #e9e7e2; } .page { background: #fff; margin: 8mm auto; box-shadow: 0 1mm 4mm rgba(0,0,0,.15); } }
+</style>
+</head>
+<body>
+<div id="pages"></div>
+<script src="../data/concepts.js"></script>
+<script src="../data/comics/KOR.js"></script>
+<script src="../data/comics/MAT.js"></script>
+<script src="../data/comics/SOC.js"></script>
+<script src="../data/comics/SCI.js"></script>
+<script src="../data/comics/MOR.js"></script>
+<script src="../data/comics/PRA.js"></script>
+<script src="../data/comics/ENG.js"></script>
+<script src="../data/comics/MUS.js"></script>
+<script src="../data/comics/ART.js"></script>
+<script src="../data/comics/PE.js"></script>
+<script src="../js/vendor/qrcode.js"></script>
+<script src="../js/qr.js"></script>
+<script>
+{
+  const C = window.CURRICULUM, M = window.COMICS || {};
+  const color = Object.fromEntries(C.subjects.map(s => [s.code, s.color]));
+  const byId = Object.fromEntries(C.concepts.map(c => [c.id, c]));
+  const esc = v => String(v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const math = v => esc(v).replace(/\(([^()]+)\)\/\(([^()]+)\)|(\d+)\/(\d+)/g, (m, a, b, c, d) => `<span class="frac"><span>${a || c}</span><span>${b || d}</span></span>`);
+
+  // 만화에서 '핵심'으로 쓸 칸: 칠판이 있는 첫 칸 (보통 2컷)
+  function keyPanel(id) {
+    const ps = M[id] || [];
+    return ps.find(p => p.board && p.bot) || ps.find(p => p.board) || null;
+  }
+
+  function front(c) {
+    return `<div class="card front" style="--c:${color[c.subject]}"><div class="inner">
+      <div class="band"><b>${esc(c.subjectName)}</b><span>${esc(c.area)}<br>${c.id}</span></div>
+      <div class="title">${esc(c.title)}</div>
+      <div class="qrbox">${QR.svg(QR.comicUrl(c.id))}<small>QR을 찍으면 4컷 만화가 나와요</small></div>
+      <div class="status"><span><i></i>예정</span><span><i></i>학습 중</span><span><i></i>도움 필요</span><span><i></i>완료</span></div>
+    </div></div>`;
+  }
+
+  function back(c) {
+    const k = keyPanel(c.id);
+    const pre = c.prerequisites.map(id => byId[id].title);
+    const next = C.concepts.filter(x => x.prerequisites.includes(c.id)).map(x => x.title);
+    return `<div class="card back" style="--c:${color[c.subject]}"><div class="inner">
+      <div class="band"><b>${esc(c.title)}</b></div>
+      ${k && k.board ? `<div class="key">${k.board.split("\n").map(l => `<span>${math(l)}</span>`).join("")}</div>` : ""}
+      ${k && k.bot ? `<div class="bot"><b>배움봇</b> ${math(k.bot)}</div>` : ""}
+      <div class="sec"><h4>큰 생각</h4><p>${esc(c.bigIdea)}</p></div>
+      ${pre.length ? `<div class="sec"><h4>먼저 알면 좋은 개념</h4><p>${pre.map(esc).join(" · ")}</p></div>` : ""}
+      ${next.length ? `<div class="sec"><h4>다음에 도전할 개념</h4><p>${next.map(esc).join(" · ")}</p></div>` : ""}
+      <div class="sec"><h4>이해했는지 확인하는 방법</h4><p>${c.assessment.map(esc).join(" · ")}</p></div>
+      <div class="foot"><span>${esc(c.subjectName)} · ${esc(c.area)}</span><span>${c.id}</span></div>
+    </div></div>`;
+  }
+
+  const blank = '<div class="card empty"><div class="inner"></div></div>';
+  let html = "";
+  for (let i = 0; i < C.concepts.length; i += 9) {
+    const group = C.concepts.slice(i, i + 9);
+    const cells = Array.from({ length: 9 }, (_, j) => group[j] || null);
+    html += `<section class="page">${cells.map(c => c ? front(c) : blank).join("")}</section>`;
+    // 뒷면: 긴 쪽 넘김 양면 인쇄에서 앞면과 겹치도록 각 줄의 좌우를 뒤집는다
+    const mirrored = [0, 1, 2].flatMap(r => [2, 1, 0].map(col => cells[r * 3 + col]));
+    html += `<section class="page">${mirrored.map(c => c ? back(c) : blank).join("")}</section>`;
+  }
+  document.getElementById("pages").innerHTML = html;
+
+  // 뒷면 글이 넘치면 글자를 조금씩 줄이고, 그래도 넘치면 '큰 생각'을 줄여 보여 준다
+  document.querySelectorAll(".card.back .inner").forEach(inner => {
+    const box = document.createElement("div");
+    box.className = "fit";
+    while (inner.firstChild) box.appendChild(inner.firstChild);
+    inner.appendChild(box);
+    const fits = () => box.scrollHeight <= inner.clientHeight;
+    let z = 1;
+    while (!fits() && z > 0.74) { z -= 0.02; box.style.zoom = z; box.style.height = (100 / z) + "%"; }
+    if (!fits()) {
+      const idea = box.querySelector(".sec p");
+      if (idea) idea.style.cssText = "display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden";
+    }
+  });
+}
+</script>
+</body>
+</html>
